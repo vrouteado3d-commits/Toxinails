@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Ingresar · Toxi.nails</title>
+<meta name="theme-color" content="#eaf4ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1a2b" media="(prefers-color-scheme: dark)">
+<link rel="icon" type="image/jpeg" href="../logo.jpg">
+<link rel="stylesheet" href="../css/tokens.css">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/admin.css">
+</head>
+<body class="login">
+<form class="login-card" id="f" autocomplete="on">
+  <img src="../logo.jpg" alt="Toxi.nails" width="84" height="84">
+  <h1>Tu panel</h1>
+  <p class="sub">Ingresá tu clave para ver los turnos.</p>
+  <!-- Campo de usuario oculto: ayuda a los gestores de contraseñas a guardar la clave -->
+  <input class="vh" type="text" name="username" value="toxi" autocomplete="username" tabindex="-1" aria-hidden="true">
+  <label class="field"><span>Clave</span>
+    <input id="pw" name="password" type="password" autocomplete="current-password" required autofocus></label>
+  <div class="err" id="err" role="alert" aria-live="polite"></div>
+  <button class="btn btn--block" id="go" type="submit">Entrar</button>
+</form>
+<script type="module" src="js/login.js"></script>
+</body>
+</html>

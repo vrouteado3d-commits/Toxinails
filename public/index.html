@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Toxi.nails · Reservá tu turno</title>
+<meta name="description" content="Reservá tu turno de uñas en Toxi.nails: elegí servicio, día y horario.">
+<meta name="theme-color" content="#eaf4ff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1a2b" media="(prefers-color-scheme: dark)">
+<meta property="og:title" content="Toxi.nails · Reservá tu turno">
+<meta property="og:description" content="Elegí servicio, día y horario.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/jpeg" href="logo.jpg">
+<link rel="stylesheet" href="css/tokens.css">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/booking.css">
+</head>
+<body>
+<main>
+  <img class="logo" alt="Toxi.nails" src="logo.jpg" width="130" height="130" fetchpriority="high">
+  <h1>Reservá tu turno</h1>
+  <p class="sub">Elegí servicio, día y horario</p>
+
+  <noscript><p class="err">Necesitás activar JavaScript para reservar. También podés escribirnos por WhatsApp.</p></noscript>
+
+  <div id="form">
+    <section class="card"><h2 id="h-svc">1. Servicio</h2><div class="grid g2" id="svc" role="group" aria-labelledby="h-svc"></div></section>
+    <section class="card"><h2 id="h-day">2. Día</h2><div class="grid g3" id="days" role="group" aria-labelledby="h-day"></div></section>
+    <section class="card"><h2 id="h-time">3. Horario</h2>
+      <div class="grid g3" id="times" role="group" aria-labelledby="h-time"></div>
+      <p class="sub hint" id="hint">Elegí primero un día</p>
+    </section>
+    <section class="card"><h2>4. Tus datos</h2>
+      <label class="vh" for="name">Nombre y apellido</label>
+      <input id="name" placeholder="Nombre y apellido" autocomplete="name" maxlength="60" required>
+      <label class="vh" for="phone">Tu WhatsApp</label>
+      <input id="phone" placeholder="Tu WhatsApp" inputmode="tel" autocomplete="tel" maxlength="20" required>
+      <!-- Campo trampa para bots: las personas no lo ven -->
+      <div class="hp" aria-hidden="true"><label>Sitio web <input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+    </section>
+    <p class="hint-pay hide" id="pay-note"></p>
+    <div class="err" id="err" role="alert" aria-live="polite"></div>
+    <button class="btn" id="go" type="button">Reservar turno</button>
+  </div>
+
+  <!-- Pantalla a la que vuelve la clienta después de pagar en Mercado Pago -->
+  <div id="retorno" class="hide card ok" aria-live="polite">
+    <h2 id="r-titulo"></h2>
+    <p id="r-texto"></p>
+    <div id="r-acciones"></div>
+  </div>
+
+  <div id="done" class="hide card ok" aria-live="polite">
+    <h2>✅ ¡Turno reservado!</h2>
+    <p id="sum"></p>
+
+    <div class="sena hide" id="sena">
+      <h3>Señá tu turno</h3>
+      <p id="sena-txt"></p>
+      <button class="btn" id="sena-btn" type="button" aria-expanded="false" aria-controls="sena-datos"></button>
+      <div class="datos hide" id="sena-datos"></div>
+      <a class="btn wa hide" id="comprobante" target="_blank" rel="noopener noreferrer">Enviar comprobante por WhatsApp</a>
+    </div>
+
+    <a class="btn wa" id="wa" target="_blank" rel="noopener noreferrer">Enviar confirmación por WhatsApp</a>
+    <a class="btn cal" id="cal" target="_blank" rel="noopener noreferrer">📅 Agregar recordatorio al calendario</a>
+    <button class="btn soft" id="again" type="button">Reservar otro turno</button>
+  </div>
+</main>
+<script type="module" src="js/booking.js"></script>
+</body>
+</html>

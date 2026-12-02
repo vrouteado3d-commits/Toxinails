@@ -1,0 +1,33 @@
+/* Reserva pública: estilos originales, más el bloque de seña */
+main{max-width:480px;margin:0 auto;padding:20px 16px 40px}
+.logo{display:block;width:130px;height:130px;border-radius:50%;margin:4px auto 10px;border:3px solid var(--ac);box-shadow:0 4px 16px rgba(30,111,217,.25)}
+h1{font-size:24px;margin:4px 0 2px;text-align:center}
+.sub{text-align:center;color:var(--mu);margin:0 0 18px}
+.hint{margin:8px 0 0}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:14px;margin-bottom:14px}
+h2{font-size:15px;margin:0 0 10px;color:var(--ac)}
+.grid{display:grid;gap:8px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+button.opt{font:inherit;color:var(--tx);background:var(--bg);border:1.5px solid var(--bd);border-radius:12px;padding:10px 6px;min-height:44px;cursor:pointer;text-align:center}
+button.opt small{display:block;color:var(--mu);font-size:12px}
+button.opt.on{background:var(--ac2);border-color:var(--ac);font-weight:600}
+button.opt:disabled{background:var(--off);color:var(--mu);text-decoration:line-through;cursor:not-allowed;opacity:.6}
+.btn{display:block;width:100%;text-align:center;text-decoration:none;font:inherit;font-weight:600;border:0;border-radius:14px;padding:14px;margin-top:8px;cursor:pointer;background:var(--ac);color:#fff}
+.btn.wa{background:#1f8a3c}.btn.cal{background:#0b78a8}
+.btn.soft{background:var(--ac2);color:var(--tx)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.ok{text-align:center}.ok h2{font-size:20px}
+
+/* Seña (nuevo): mismo lenguaje de tarjetas y botones */
+.sena{background:var(--ac2);border-radius:12px;padding:12px;margin:12px 0 4px;text-align:left}
+.sena h3{font-size:15px;color:var(--ac);margin-bottom:4px}
+.sena p{font-size:14px}
+.sena .datos{background:var(--card);border-radius:12px;padding:10px;margin-top:8px;font-size:15px}
+.sena .datos p{margin:4px 0}
+.sena .fila{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0}
+.sena .lbl{display:block;font-size:12px;color:var(--mu)}
+.sena b{overflow-wrap:anywhere}
+.copy{font:inherit;font-weight:600;font-size:14px;color:var(--tx);background:var(--ac2);border:1.5px solid var(--ac);border-radius:10px;padding:8px 12px;min-height:40px;cursor:pointer}
+
+.hint-pay{background:var(--ac2);border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 8px}
+#r-texto{margin:6px 0 10px}

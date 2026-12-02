@@ -1,0 +1,5 @@
+/* Paleta original de Toxi.nails (azul). Los colores de estado del panel se suman al final. */
+:root{--bg:#eaf4ff;--card:#fff;--tx:#12263f;--mu:#5a7390;--ac:#1e6fd9;--ac2:#cfe6ff;--bd:#c9ddf2;--off:#e1ebf5;--er:#c62828;color-scheme:light dark;
+  --ok:#1f8a3c;--warn-bg:#fff1c9;--warn-tx:#6b4a00}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1a2b;--card:#132338;--tx:#e6f1ff;--mu:#9fb8d6;--ac:#3d8fef;--ac2:#1c3a5e;--bd:#24405f;--off:#182a40;--er:#ff8a80;
+  --ok:#6fd49a;--warn-bg:#3d3212;--warn-tx:#ffd77a}}
