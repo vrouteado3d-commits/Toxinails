@@ -14,7 +14,7 @@ const MP_AVISOS = {
 const urlAuthMp = (u) => { try { return /^auth\.mercadopago\.com(\.ar)?$/.test(new URL(u).hostname) ? u : null; } catch { return null; } };
 
 export async function render(root, ctx) {
-  const { config: cfg, mp } = await api.getConfig();
+  const { config: cfg, mp, mail } = await api.getConfig();
   // Mensaje al volver de Mercado Pago después de conectar la cuenta
   const volvio = new URLSearchParams(location.search).get("mp");
   if (volvio && MP_AVISOS[volvio]) {
@@ -131,6 +131,32 @@ export async function render(root, ctx) {
     } }), txt))
   );
 
+  // ---------- Aviso diario por correo ----------
+  const r = draft.reminders;
+  const estadoMail = mail?.configured
+    ? h("p", { class: "ok-note", text: "✅ Servicio de correo conectado." })
+    : h("div", { class: "alert" },
+        h("b", { text: "Falta conectar el servicio de correo" }),
+        h("p", { text: "Creá una cuenta gratis en resend.com con el mismo correo donde querés recibir el aviso, copiá la API key y cargala en Netlify como RESEND_API_KEY. Después volvé a publicar." }));
+  const probar = h("button", { class: "btn btn--ghost btn--sm", type: "button", text: "Enviar correo de prueba", disabled: !mail?.configured || !cfg.reminders.email, onclick: async () => {
+    probar.disabled = true;
+    try { const j = await api.recordatorioPrueba(); toast("Te mandamos un correo de prueba a " + j.to); } catch (e) { toast(e.message, true); }
+    probar.disabled = false;
+  } });
+  const selHora = h("select", { id: "aviso-hora", onchange: (e) => (r.hour = Number(e.target.value)) },
+    ...Array.from({ length: 12 }, (_, i) => 12 + i).map((n) => h("option", { value: String(n), text: `${n}:00 hs` })));
+  selHora.value = String(r.hour);
+  const bloqueAviso = h("div", {},
+    estadoMail,
+    h("div", { class: "form-grid two" },
+      h("label", { class: "field" }, h("span", { text: "Correo donde te llega el aviso" }), h("input", { type: "email", value: r.email, maxlength: "120", autocomplete: "email", oninput: (e) => (r.email = e.target.value) })),
+      h("label", { class: "field" }, h("span", { text: "Mandarlo a partir de" }), selHora, h("small", { text: "Hora de Argentina. Se manda una vez por día." }))),
+    h("div", { class: "btn-row" }, probar),
+    h("p", { class: "sub", text: "La prueba se envía al correo ya guardado. Con el remitente de prueba de Resend, el aviso solo llega al correo con el que creaste la cuenta de Resend." })
+  );
+  bloqueAviso.hidden = !r.enabled;
+  const toggleAviso = h("input", { type: "checkbox", checked: r.enabled, id: "aviso-on", onchange: (e) => { r.enabled = e.target.checked; bloqueAviso.hidden = !r.enabled; } });
+
   const guardar = h("button", {
     class: "btn btn--primary", type: "button", text: "Guardar cambios",
     onclick: async () => {
@@ -155,6 +181,11 @@ export async function render(root, ctx) {
       h("label", { class: "check", for: "sena-on" }, toggleSena, "Pedir seña al reservar"),
       h("p", { class: "lead", text: "Con Mercado Pago, la clienta paga la seña al reservar y el turno se confirma solo cuando el pago coincide con el monto. Con transferencia, ve tu alias y vos marcás la seña como recibida." }),
       bloqueSena),
+
+    h("section", { class: "card" }, h("h2", { text: "Aviso diario por correo" }),
+      h("label", { class: "check", for: "aviso-on" }, toggleAviso, "Recibir cada día un correo con los turnos de mañana"),
+      h("p", { class: "lead", text: "Te llega la lista de turnos confirmados de mañana. Después tocás Recordar en cada uno desde Inicio y se abre WhatsApp con el mensaje armado. El sistema no escribe a tus clientas por su cuenta." }),
+      bloqueAviso),
 
     h("section", { class: "card" }, h("h2", { text: "Horarios" }),
       h("div", { class: "form-grid" },

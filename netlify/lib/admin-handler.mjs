@@ -12,11 +12,13 @@ import {
 import { computeMetrics, pendingDeposits } from "./metrics.mjs";
 import { dismissOrphan, listOrphans, releaseExpired, removeHold } from "./mp.mjs";
 import { CALLBACK_PATH, deleteConnection, startConnect } from "./mp-oauth.mjs";
+import { MAIL_ERRORS } from "./mail.mjs";
+import { buildReminderEmail, confirmadosDe } from "./reminders.mjs";
 
 const ID_RE = /^\d{4}-\d{2}-\d{2}_\d{4}$/;
 const ESTADOS = ["pendiente", "confirmado", "asistio", "no_vino"];
 
-export function createAdminHandler(stores, { adminToken = "", sessionSecret = "", mp = null, oauth = null, siteUrl = "" } = {}) {
+export function createAdminHandler(stores, { adminToken = "", sessionSecret = "", mp = null, oauth = null, mailer = null, siteUrl = "" } = {}) {
   const { turnos, archivo, limites } = stores;
 
   return async (req, context = {}) => {
@@ -72,6 +74,7 @@ export function createAdminHandler(stores, { adminToken = "", sessionSecret = ""
         metricas: computeMetrics(records, cfg, 30, now),
         recontactar: clientas.filter((c) => c.recontact).slice(0, 6),
         pagosSinTurno: await listOrphans(stores), // pagos de seña que no encajan con ningún turno
+        manana: { date: addDays(hoy, 1), turnos: confirmadosDe(records, addDays(hoy, 1)) }, // para mandar los recordatorios
       });
     }
 
@@ -116,6 +119,13 @@ export function createAdminHandler(stores, { adminToken = "", sessionSecret = ""
           await turnos.setJSON(id, rec);
           return json({ ok: true, turno: { id, ...rec } });
         }
+        case "recordado": {
+          // La dueña mandó (o desmarca) el recordatorio por WhatsApp: se guarda para no repetirlo
+          if (rec.status === "bloqueado") return json({ error: "Un horario bloqueado no tiene recordatorio." }, 400);
+          rec.reminderAt = body.done === false ? null : Date.now();
+          await turnos.setJSON(id, rec);
+          return json({ ok: true, turno: { id, ...rec } });
+        }
         case "cancelar": {
           if (rec.status === "bloqueado") {
             await turnos.delete(id); // un bloqueo no se archiva, solo se libera
@@ -136,7 +146,7 @@ export function createAdminHandler(stores, { adminToken = "", sessionSecret = ""
           const newId = slotId(date, time);
           if (newId === id) return json({ error: "Elegí un horario distinto al actual." }, 400);
           const moved = {
-            ...rec, date, time, movedFrom: id, moves: (rec.moves || 0) + 1,
+            ...rec, date, time, movedFrom: id, moves: (rec.moves || 0) + 1, reminderAt: null,
             status: rec.status === "confirmado" ? "confirmado" : "pendiente",
           };
           const res = await turnos.setJSON(newId, moved, { onlyIfNew: true }); // atómico: no pisa otro turno
@@ -206,7 +216,20 @@ export function createAdminHandler(stores, { adminToken = "", sessionSecret = ""
       await deleteConnection(stores);
       return json({ ok: true });
     }
-    if (route === "config" && m === "GET") return json({ config: cfg, mp: mpInfo });
+    const mailInfo = { configured: !!mailer?.configured };
+    if (route === "config" && m === "GET") return json({ config: cfg, mp: mpInfo, mail: mailInfo });
+    if (route === "recordatorio-prueba" && m === "POST") {
+      if (!mailer?.configured) return json({ error: MAIL_ERRORS.sin_clave }, 400);
+      if (!cfg.reminders.email) return json({ error: "Guardá primero el correo del aviso diario." }, 400);
+      const date = addDays(hoy, 1);
+      const turnos = confirmadosDe(await readRange(stores, cfg, date, date), date);
+      try {
+        await mailer.send({ to: cfg.reminders.email, ...buildReminderEmail({ cfg, date, turnos, panelUrl: origin + "/admin/#/inicio", prueba: true }) });
+      } catch (e) {
+        return json({ error: MAIL_ERRORS[e.code] || MAIL_ERRORS.envio }, 502);
+      }
+      return json({ ok: true, to: cfg.reminders.email });
+    }
     if (route === "pago-huerfano" && m === "POST") {
       const { body, error: bad } = await readJson(req, 300);
       if (bad) return bad;
@@ -223,7 +246,7 @@ export function createAdminHandler(stores, { adminToken = "", sessionSecret = ""
         return json({ error: "Mercado Pago todavía no está conectado: conectá tu cuenta desde Ajustes." }, 400);
       }
       await saveConfig(stores, config);
-      return json({ ok: true, config, mp: mpInfo });
+      return json({ ok: true, config, mp: mpInfo, mail: mailInfo });
     }
 
     return json({ error: "No encontrado." }, 404);

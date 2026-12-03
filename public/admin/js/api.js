@@ -33,6 +33,7 @@ export const api = {
   metricas: (dias) => call("GET", "metricas?dias=" + dias),
   getConfig: () => call("GET", "config"),
   putConfig: (config) => call("PUT", "config", config),
+  recordatorioPrueba: () => call("POST", "recordatorio-prueba"),
   mpConectar: () => call("POST", "mp-conectar"),
   mpDesconectar: () => call("POST", "mp-desconectar"),
   descartarPago: (paymentId) => call("POST", "pago-huerfano", { paymentId }),

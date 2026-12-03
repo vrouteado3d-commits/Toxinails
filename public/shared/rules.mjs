@@ -29,9 +29,12 @@ export const DEFAULT_CONFIG = {
     { n: "Service", min: 90, price: 0 },
   ],
   deposit: { enabled: false, method: "transferencia", percent: 30, holdMinutes: 30, alias: "", cbu: "", holder: "", note: "" },
+  // Aviso diario por correo a la dueña con los turnos confirmados de mañana (los recordatorios los manda ella desde el panel)
+  reminders: { enabled: false, email: "", hour: 20 },
 };
 
 // ---------- Normalización de la configuración (se usa al guardar y al leer) ----------
+const EMAIL_RE = /^[^\s@<>",;]+@[^\s@<>",;]+\.[^\s@<>",;]{2,}$/;
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 const int = (v, min, max, fallback) => {
   const n = Math.round(Number(v));
@@ -104,6 +107,19 @@ export function normalizeConfig(raw, { strict = false } = {}) {
     deposit.enabled = false;
   }
 
+  const rem = r.reminders && typeof r.reminders === "object" ? r.reminders : {};
+  const email = String(rem.email ?? "").trim().toLowerCase().slice(0, 120);
+  const reminders = {
+    enabled: rem.enabled === true,
+    email: EMAIL_RE.test(email) ? email : "",
+    hour: int(rem.hour, 6, 23, d.reminders.hour), // hora de Argentina a partir de la cual se manda el aviso
+  };
+  if (email && !reminders.email && strict) errors.push("El correo del aviso diario no parece válido.");
+  if (reminders.enabled && !reminders.email) {
+    if (strict && !email) errors.push("Para activar el aviso diario cargá el correo donde querés recibirlo.");
+    reminders.enabled = false;
+  }
+
   const closed = Array.isArray(r.closedDays)
     ? [...new Set(r.closedDays.map(Number).filter((n) => Number.isInteger(n) && n >= 0 && n <= 6))]
     : d.closedDays;
@@ -120,6 +136,7 @@ export function normalizeConfig(raw, { strict = false } = {}) {
     hoursSat: cleanHours(r.hoursSat, d.hoursSat),
     services,
     deposit,
+    reminders,
   };
   return { config, errors };
 }

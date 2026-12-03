@@ -35,6 +35,28 @@ export async function render(root, ctx) {
       : emptyState("No tenés turnos para hoy.", h("a", { href: "#/agenda", class: "btn btn--primary btn--sm", text: "Agendar un turno" }))
   );
 
+  // Turnos confirmados de mañana: el aviso por correo llega acá. Un toque abre WhatsApp con el recordatorio armado.
+  const manana = r.manana?.turnos || [];
+  const recordados = new Set(manana.filter((t) => t.reminderAt).map((t) => t.id));
+  const tarjetaManana = manana.length
+    ? h("section", { class: "section" },
+        h("div", { class: "row-head" }, h("h2", { text: "Recordar los turnos de mañana" }), h("a", { href: "#/agenda", class: "btn btn--ghost btn--sm", text: "Ver agenda" })),
+        h("p", { class: "lead", text: `${fechaLarga(r.manana.date)} · ${manana.length} turno${manana.length === 1 ? "" : "s"} confirmado${manana.length === 1 ? "" : "s"}.` }),
+        h("ul", { class: "list" }, manana.map((t) => {
+          const href = waUrl(t.phone, mensajes.recordatorio(t, cfg.salon));
+          const estado = h("small", { text: `${t.service} · ${t.phone}` });
+          const marca = () => { estado.textContent = `${t.service} · recordatorio enviado`; };
+          if (recordados.has(t.id)) marca();
+          return h("li", {}, h("div", { class: "item" },
+            h("span", { class: "hora", text: t.time }),
+            h("span", { class: "quien" }, h("b", { text: t.name }), estado),
+            href ? h("a", { class: "btn btn--wa btn--sm", href, target: "_blank", rel: "noopener noreferrer", text: recordados.has(t.id) ? "Recordar otra vez" : "Recordar",
+              onclick: () => { api.turno(t.id, "recordado").then(marca).catch(() => {}); } }) : null
+          ));
+        }))
+      )
+    : null;
+
   const mes = h("section", { class: "section" },
     h("div", { class: "row-head" }, h("h2", { text: `Últimos ${m.dias} días` }), h("a", { href: "#/metricas", class: "btn btn--ghost btn--sm", text: "Ver métricas" })),
     h("div", { class: "tiles" },
@@ -84,6 +106,6 @@ export async function render(root, ctx) {
   root.replaceChildren(
     h("h1", { text: saludo }),
     h("p", { class: "lead", text: "Esto es lo que pasa en " + r.salon + " hoy." }),
-    ...[huerfanos, tiles, hoy, mes, recontactar].filter(Boolean)
+    ...[huerfanos, tiles, tarjetaManana, hoy, mes, recontactar].filter(Boolean)
   );
 }

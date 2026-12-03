@@ -4,9 +4,9 @@ import { api } from "../api.js";
 import { h, openDialog, toast, chip, senaChip, fechaLarga, fechaCorta, freeTimes } from "../ui.js";
 import { mensajes, waUrl } from "../messages.js";
 
-const waBtn = (label, phone, text) => {
+const waBtn = (label, phone, text, onclick) => {
   const href = waUrl(phone, text);
-  return href ? h("a", { class: "btn btn--wa btn--sm", href, target: "_blank", rel: "noopener noreferrer", text: label }) : null;
+  return href ? h("a", { class: "btn btn--wa btn--sm", href, target: "_blank", rel: "noopener noreferrer", text: label, ...(onclick ? { onclick } : {}) }) : null;
 };
 
 export function openTurno(t, { cfg, onChange }) {
@@ -24,7 +24,8 @@ export function openTurno(t, { cfg, onChange }) {
     const facts = h("dl", { class: "facts" },
       h("dt", { text: "Día" }), h("dd", { text: `${fechaLarga(t.date)} · ${t.time} hs` }),
       h("dt", { text: "Servicio" }), h("dd", { text: t.service + (t.price ? " · " + money(t.price) : "") }),
-      h("dt", { text: "WhatsApp" }), h("dd", { text: t.phone })
+      h("dt", { text: "WhatsApp" }), h("dd", { text: t.phone }),
+      t.reminderAt ? h("dt", { text: "Recordatorio" }) : null, t.reminderAt ? h("dd", { text: "enviado " + new Date(t.reminderAt).toLocaleString("es-AR", { day: "numeric", month: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "America/Argentina/Buenos_Aires" }) }) : null
     );
     const chips = h("div", { class: "btn-row" }, chip(t.status), senaChip(t));
 
@@ -73,7 +74,7 @@ export function openTurno(t, { cfg, onChange }) {
 
     // WhatsApp
     const wa = h("div", { class: "btn-row" },
-      waBtn("Recordatorio", t.phone, mensajes.recordatorio(t, salon)),
+      waBtn("Recordatorio", t.phone, mensajes.recordatorio(t, salon), () => { api.turno(t.id, "recordado").catch(() => {}); }),
       waBtn("Confirmar turno", t.phone, mensajes.confirmacion(t, salon)),
       esperandoMp && dep.payUrl ? waBtn("Reenviar link de pago", t.phone, mensajes.pago(t, dep.payUrl)) : null,
       dep?.required && !dep.paid && !mp ? waBtn("Pedir la seña", t.phone, mensajes.sena(t, cfg)) : null,

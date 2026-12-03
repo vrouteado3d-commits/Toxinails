@@ -37,6 +37,7 @@ netlify.toml            configuración y cabeceras de seguridad
   - avisar por WhatsApp (recordatorio, confirmación, pedir la seña, aviso de cambio, ofrecer otro día). Los mensajes salen armados.
 - **Clientas:** historial por número de WhatsApp (últimos 6 meses), visitas, faltas, notas y filtro de quienes hace más de 3 semanas que no vienen.
 - **Métricas (30 o 90 días):** ingresos estimados, ticket promedio, no-show, cancelaciones, servicios, días y horarios más pedidos, clientas nuevas vs. recurrentes, ocupación próxima.
+- **Recordatorios de mañana:** en **Inicio** aparece la lista de turnos confirmados de mañana con un botón *Recordar* por cada uno (abre WhatsApp con el mensaje armado y deja marcado «recordatorio enviado»). Ver *Aviso diario por correo*.
 - **Ajustes:** trabajos con duración y precio, seña, horarios, días cerrados, días de anticipación, nombre y WhatsApp del local. Todo se refleja enseguida en la reserva.
 
 ## Seña
@@ -90,6 +91,23 @@ El sistema **no depende de la firma del aviso**: nunca confía en lo que dice el
 
 El alias/CBU no se publica en la página: se entrega recién cuando la clienta reserva. Si un trabajo no tiene precio cargado, no se sugiere seña para ese trabajo.
 
+## Aviso diario por correo (opcional)
+
+Cada día, a la hora que elijas, la web te manda **un correo a vos** (la persona que usa el panel) con los turnos confirmados de mañana. Después mandás los recordatorios a las clientas **vos, a mano**, con el botón *Recordar* de **Inicio** (o *Recordatorio* dentro de cada turno). **La web no envía ningún mensaje de WhatsApp por su cuenta.**
+
+Cómo activarlo:
+
+1. Creá una cuenta gratis en [resend.com](https://resend.com) (3000 correos por mes, 100 por día) y generá una *API key*.
+2. En Netlify cargá `RESEND_API_KEY` y volvé a publicar. Opcional: `MAIL_FROM` (por ejemplo `Toxi.nails <avisos@tudominio.com>`, requiere verificar tu dominio en Resend).
+3. En **Ajustes → Aviso diario por correo** tildá la casilla, poné tu correo y la hora, y guardá. Con **Enviar correo de prueba** comprobás que llega.
+
+Para saber:
+
+- Sin dominio verificado, Resend solo entrega al correo con el que te registraste en Resend: usá ese mismo correo en Ajustes.
+- La tarea corre cada hora (`netlify/functions/recordatorio-diario.mjs`) y envía una sola vez por día, cuando la hora de Argentina llega a la elegida. Netlify solo ejecuta tareas programadas en el sitio publicado (no en vistas previas de deploy).
+- Si no hay turnos confirmados para mañana, no se manda nada.
+- Si se reprograma un turno, la marca de recordatorio enviado se borra.
+
 ## Publicar en GitHub + Netlify
 
 1. Subí **todo el contenido de esta carpeta** a un repositorio de GitHub.
@@ -99,6 +117,7 @@ El alias/CBU no se publica en la página: se entrega recién cuando la clienta r
    - `SESSION_SECRET` (opcional) = otro texto largo para firmar las sesiones. Si no está, se usa la clave del panel.
    - `MP_CLIENT_ID` y `MP_CLIENT_SECRET` (aplicación compartida de Mercado Pago, cada negocio conecta su cuenta) **o** `MP_ACCESS_TOKEN` (cuenta propia). Ver *Seña*.
    - `SITE_URL` (opcional) = dirección pública del sitio, si usás dominio propio.
+   - `RESEND_API_KEY` (opcional) y `MAIL_FROM` (opcional) = para el aviso diario por correo. Ver *Aviso diario por correo*.
 4. Deploy. La reserva queda en `https://TU-SITIO.netlify.app` y el panel en `https://TU-SITIO.netlify.app/admin/`.
 
 > Sin `ADMIN_TOKEN` (o con menos de 16 caracteres) el panel queda bloqueado y nadie puede entrar. La reserva pública funciona igual.
@@ -139,13 +158,14 @@ Para el panel local definí `ADMIN_TOKEN` (en un archivo `.env` o al ejecutar el
 - Las devoluciones de señas no son automáticas: se hacen desde Mercado Pago.
 - Mercado Pago (cobro y conexión de cuentas) está probado con una simulación de su API; falta una prueba con credenciales reales de tu cuenta (ver *Cómo conectarlo*).
 - La grilla de horarios es fija: la duración del trabajo no bloquea los horarios siguientes.
-- Los avisos por WhatsApp se envían tocando el botón (se abre WhatsApp con el mensaje armado); no hay envío automático.
+- Los avisos por WhatsApp se envían tocando el botón (se abre WhatsApp con el mensaje armado); no hay envío automático. El único aviso automático es el correo diario para vos.
+- El correo diario se probó con una simulación de Resend; falta una prueba con tu `RESEND_API_KEY` real (usá *Enviar correo de prueba*).
 - Las clientas y las métricas se calculan con los últimos 180 días de turnos.
 - Para vacaciones o feriados se bloquean los horarios o se cambia el día en *Días que no atendés*.
 
 ## Próximas etapas sugeridas
 
-1. Recordatorios y confirmación automáticos por WhatsApp (API de WhatsApp Business).
+1. Recordatorios y confirmación automáticos por WhatsApp (API de WhatsApp Business, se paga por mensaje).
 2. Devoluciones automáticas desde el panel.
 3. Link único por turno para que la clienta confirme, reprograme o cancele sola.
 4. Lista de espera, bloqueo de varios días y reservas recurrentes.

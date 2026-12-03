@@ -1,5 +1,6 @@
 import { getStore } from "@netlify/blobs";
 import { createAdminHandler } from "../lib/admin-handler.mjs";
+import { makeMailer } from "../lib/mail.mjs";
 import { mpFromEnv } from "../lib/mp-oauth.mjs";
 import { makeStores } from "../lib/stores.mjs";
 
@@ -16,6 +17,7 @@ export default async (req, context) => {
     sessionSecret: Netlify.env.get("SESSION_SECRET") || "",
     mp,
     oauth,
-    siteUrl: Netlify.env.get("SITE_URL") || "",
+    mailer: makeMailer({ apiKey: Netlify.env.get("RESEND_API_KEY") || "", from: Netlify.env.get("MAIL_FROM") || "" }),
+    siteUrl: Netlify.env.get("SITE_URL") || Netlify.env.get("URL") || "",
   })(req, context);
 };
